@@ -4,6 +4,7 @@ import {
   toBookInput,
   toFieldErrors,
   toFormValues,
+  applyMetadata,
   type BookFormValues,
   type FieldErrors,
 } from './bookFormValues'
@@ -21,9 +22,31 @@ export function BookForm({ book, locations, onSaved, onCancel }: Props) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [lookingUp, setLookingUp] = useState(false)
+  const [lookupInfo, setLookupInfo] = useState<string | null>(null)
 
   function setField<K extends keyof BookFormValues>(field: K, value: BookFormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }))
+  }
+
+  async function lookup() {
+    if (values.isbn13.trim() === '') {
+      setErrors((current) => ({ ...current, isbn13: 'Wpisz ISBN.' }))
+      return
+    }
+
+    setLookingUp(true)
+    setLookupInfo(null)
+    setErrors((current) => ({ ...current, isbn13: undefined }))
+    try {
+      const found = await booksApi.lookup(values.isbn13)
+      setValues((current) => applyMetadata(current, found))
+      setLookupInfo('Uzupełniono dane z katalogu. Sprawdź je przed zapisem.')
+    } catch (err) {
+      setErrors((current) => ({ ...current, isbn13: lookupErrorMessage(err) }))
+    } finally {
+      setLookingUp(false)
+    }
   }
 
   async function save() {
@@ -62,17 +85,35 @@ export function BookForm({ book, locations, onSaved, onCancel }: Props) {
       <h2>{book ? 'Edycja książki' : 'Nowa książka'}</h2>
 
       <div className="grid">
+        <Field label="ISBN" error={errors.isbn13} hint={lookupInfo}>
+          <div className="with-button">
+            <input
+              value={values.isbn13}
+              onChange={(e) => setField('isbn13', e.target.value)}
+              onKeyDown={(e) => {
+                // Czytnik kodów kreskowych kończy numer Enterem: pobieramy dane zamiast zapisywać
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  void lookup()
+                }
+              }}
+              inputMode="numeric"
+              placeholder="978-83-…"
+              autoFocus={!book}
+            />
+            <button type="button" onClick={() => void lookup()} disabled={lookingUp || saving}>
+              {lookingUp ? 'Szukam…' : 'Pobierz dane'}
+            </button>
+          </div>
+        </Field>
         <Field label="Tytuł *" error={errors.title}>
-          <input value={values.title} onChange={(e) => setField('title', e.target.value)} required maxLength={500} autoFocus />
+          <input value={values.title} onChange={(e) => setField('title', e.target.value)} required maxLength={500} autoFocus={!!book} />
         </Field>
         <Field label="Podtytuł" error={errors.subtitle}>
           <input value={values.subtitle} onChange={(e) => setField('subtitle', e.target.value)} maxLength={500} />
         </Field>
         <Field label="Autorzy *" error={errors.authors}>
           <input value={values.authors} onChange={(e) => setField('authors', e.target.value)} required maxLength={500} />
-        </Field>
-        <Field label="ISBN" error={errors.isbn13}>
-          <input value={values.isbn13} onChange={(e) => setField('isbn13', e.target.value)} inputMode="numeric" placeholder="978-83-…" />
         </Field>
         <Field label="Wydawnictwo" error={errors.publisher}>
           <input value={values.publisher} onChange={(e) => setField('publisher', e.target.value)} maxLength={200} />
@@ -127,19 +168,36 @@ export function BookForm({ book, locations, onSaved, onCancel }: Props) {
       {formError && <p className="error">{formError}</p>}
 
       <div className="actions">
-        <button type="submit" disabled={saving}>{saving ? 'Zapisywanie…' : 'Zapisz'}</button>
+        <button type="submit" disabled={saving || lookingUp}>{saving ? 'Zapisywanie…' : 'Zapisz'}</button>
         <button type="button" onClick={onCancel} disabled={saving}>Anuluj</button>
       </div>
     </form>
   )
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
+function lookupErrorMessage(err: unknown): string {
+  if (err instanceof ApiError && err.status === 400) {
+    return err.problem?.errors?.isbn13?.join(' ') ?? 'To nie jest poprawny ISBN.'
+  }
+  if (err instanceof ApiError && err.status === 404) {
+    return 'Nie znaleziono tej książki w katalogach. Uzupełnij dane ręcznie.'
+  }
+  return 'Katalogi są chwilowo niedostępne. Spróbuj za chwilę.'
+}
+
+interface FieldProps {
+  label: string
+  error?: string
+  hint?: string | null
+  children: ReactNode
+}
+
+function Field({ label, error, hint, children }: FieldProps) {
   return (
     <label className="field">
       <span>{label}</span>
       {children}
-      {error && <small className="error">{error}</small>}
+      {error ? <small className="error">{error}</small> : hint && <small className="muted">{hint}</small>}
     </label>
   )
 }

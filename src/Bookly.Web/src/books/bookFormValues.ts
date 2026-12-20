@@ -1,4 +1,4 @@
-import type { Book, BookInput, ReadingStatus } from './types'
+import type { Book, BookInput, ReadingStatus, BookMetadata } from './types'
 
 export interface BookFormValues {
   isbn13: string
@@ -63,6 +63,22 @@ export function toBookInput(v: BookFormValues): BookInput {
   }
 }
 
+// Zastępuje wszystkie dane katalogowe, żeby nic nie zostało po poprzednio pobranej książce.
+// Pól własnych (status, ocena, lokalizacja, wypożyczenie, notatki) nie dotyka.
+export function applyMetadata(values: BookFormValues, found: BookMetadata): BookFormValues {
+  return {
+    ...values,
+    isbn13: found.isbn13,
+    title: found.title ?? '',
+    subtitle: found.subtitle ?? '',
+    authors: found.authors ?? '',
+    publisher: found.publisher ?? '',
+    publishedYear: found.publishedYear?.toString() ?? '',
+    pageCount: found.pageCount?.toString() ?? '',
+    language: found.language ?? '',
+    coverUrl: found.coverUrl ?? '',
+  }
+}
 // API zwraca klucze błędów jako "Title" albo "title" – sprowadzamy do nazw pól formularza
 export function toFieldErrors(errors: Record<string, string[]>): FieldErrors {
   const result: FieldErrors = {}

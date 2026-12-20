@@ -35,3 +35,16 @@ export interface ProblemDetails {
   status?: number
   errors?: Record<string, string[]>
 }
+
+// Odpowiedź GET /api/books/lookup – każde pole poza ISBN może być puste
+export interface BookMetadata {
+  isbn13: string
+  title: string | null
+  subtitle: string | null
+  authors: string | null
+  publisher: string | null
+  publishedYear: number | null
+  pageCount: number | null
+  language: string | null
+  coverUrl: string | null
+}
