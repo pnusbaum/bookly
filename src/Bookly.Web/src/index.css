@@ -96,3 +96,12 @@ button.danger {
   font-size: 0.875rem;
   font-weight: 600;
 }
+.with-button {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.with-button input {
+  flex: 1;
+  min-width: 0;
+}

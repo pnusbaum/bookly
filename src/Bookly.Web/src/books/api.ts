@@ -1,4 +1,4 @@
-import type { Book, BookInput, ProblemDetails } from './types'
+import type { Book, BookInput, BookMetadata, ProblemDetails } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -26,10 +26,14 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const booksApi = {
-  list: () => request<Book[]>('/api/books'),
+  list: () => 
+    request<Book[]>('/api/books'),
   create: (book: BookInput) =>
     request<Book>('/api/books', { method: 'POST', body: JSON.stringify(book) }),
   update: (id: number, book: BookInput) =>
     request<Book>(`/api/books/${id}`, { method: 'PUT', body: JSON.stringify(book) }),
-  remove: (id: number) => request<void>(`/api/books/${id}`, { method: 'DELETE' }),
+  remove: (id: number) => 
+    request<void>(`/api/books/${id}`, { method: 'DELETE' }),
+  lookup: (isbn: string) =>
+    request<BookMetadata>(`/api/books/lookup?isbn=${encodeURIComponent(isbn)}`),
 }
