@@ -84,7 +84,7 @@ export function BookForm({ book, locations, onSaved, onCancel }: Props) {
     >
       <h2>{book ? 'Edycja książki' : 'Nowa książka'}</h2>
 
-      <div className="grid">              
+      <div className="grid">
         <Field label="ISBN" error={errors.isbn13} hint={lookupInfo}>
           <div className="with-button">
             <input
