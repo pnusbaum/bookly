@@ -8,11 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<BooklyDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Bookly")));
-builder.Services.AddHttpClient<NationalLibraryClient>(client =>
-{
-    client.BaseAddress = new Uri("https://data.bn.org.pl/");
-    client.Timeout = TimeSpan.FromSeconds(10);
-});
+builder.Services.AddBookImport();
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.ConfigureHttpJsonOptions(o =>

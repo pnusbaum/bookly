@@ -1,5 +1,5 @@
-#@baseUrl = http://localhost:5116
-@baseUrl = http://localhost:8080
+@baseUrl = http://localhost:5116
+#@baseUrl = http://localhost:8080
 
 ### Health Check
 GET {{baseUrl}}/api/health
@@ -60,3 +60,21 @@ DELETE {{baseUrl}}/api/books/{{create.response.body.id}}
 
 ### Nieistniejąca → 404
 GET {{baseUrl}}/api/books/99999
+
+### Import z BN → 200
+GET {{baseUrl}}/api/books/lookup?isbn=978-83-7578-063-5
+
+### Dwoje autorów i tłumacz → 200, bez tłumacza
+GET {{baseUrl}}/api/books/lookup?isbn=9788308060117
+
+### Brak w BN → 404
+GET {{baseUrl}}/api/books/lookup?isbn=9788324631766
+
+### Zły ISBN → 400
+GET {{baseUrl}}/api/books/lookup?isbn=123
+
+### Import z BN → 200 Narrentum Sapkowski
+GET {{baseUrl}}/api/books/lookup?isbn=83-7054-153-4
+
+### Import z BN → 200 Zaginione królestwa Norman Davies
+GET {{baseUrl}}/api/books/lookup?isbn=978-83-240-1462-0

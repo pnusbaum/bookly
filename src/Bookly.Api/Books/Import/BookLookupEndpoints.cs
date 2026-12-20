@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Bookly.Api.Books.Import;
@@ -12,7 +11,7 @@ public static class BookLookupEndpoints
     }
 
     static async Task<Results<Ok<BookMetadata>, ProblemHttpResult, ValidationProblem>> Lookup(
-        string? isbn, NationalLibraryClient nationalLibrary, ILogger<NationalLibraryClient> logger, CancellationToken ct)
+        string? isbn, BookLookupService lookup, CancellationToken ct)
     {
         var isbn13 = IsbnNormalizer.Normalize(isbn);
         if (isbn13 is null)
@@ -21,17 +20,13 @@ public static class BookLookupEndpoints
                 ["isbn13"] = ["To nie jest poprawny ISBN. Sprawdź cyfry."],
             });
 
-        try
-        {
-            var book = await nationalLibrary.FindAsync(isbn13, ct);
-            return book is not null
-                ? TypedResults.Ok(book)
-                : TypedResults.Problem(title: "Nie znaleziono książki", statusCode: StatusCodes.Status404NotFound);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException || ex.InnerException is TimeoutException)
-        {
-            logger.LogWarning(ex, "Biblioteka Narodowa nie odpowiada poprawnie dla ISBN {Isbn}", isbn13);
-            return TypedResults.Problem(title: "Katalog książek jest chwilowo niedostępny", statusCode: StatusCodes.Status502BadGateway);
-        }
+        var result = await lookup.FindAsync(isbn13, ct);
+
+        if (result.Book is not null)
+            return TypedResults.Ok(result.Book);
+
+        return result.SourceFailed
+            ? TypedResults.Problem(title: "Katalog książek jest chwilowo niedostępny", statusCode: StatusCodes.Status502BadGateway)
+            : TypedResults.Problem(title: "Nie znaleziono książki", statusCode: StatusCodes.Status404NotFound);
     }
 }
