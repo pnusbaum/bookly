@@ -67,7 +67,7 @@ GET {{baseUrl}}/api/books/lookup?isbn=978-83-7578-063-5
 ### Dwoje autorów i tłumacz → 200, bez tłumacza
 GET {{baseUrl}}/api/books/lookup?isbn=9788308060117
 
-### Brak w BN → 404
+### Brak w BN, jest w Google → 200
 GET {{baseUrl}}/api/books/lookup?isbn=9788324631766
 
 ### Zły ISBN → 400

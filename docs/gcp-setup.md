@@ -198,6 +198,23 @@ gcloud iam service-accounts get-iam-policy bookly-deployer@bookly-pn.iam.gservic
 
 Oczekiwane: `state: ACTIVE`, warunek z repozytorium i gałęzią `main`, rola `roles/iam.workloadIdentityUser` dla `principalSet://…/pnusbaum/bookly`.
 
+## 9. Google Books API i Secret Manager
+
+```bash
+gcloud services enable books.googleapis.com secretmanager.googleapis.com
+```
+
+- Klucz `bookly-google-books`: *APIs & Services → Credentials*, ograniczony do Books API.
+- Sekret `google-books-api-key`: utworzony w konsoli (*Security → Secret Manager*), bo PowerShell 5.1 dokleja do wartości znak nowej linii.
+- Lokalnie klucz jest w user-secrets (`GoogleBooks:ApiKey`).
+
+Dostęp tylko do tego sekretu i tylko dla konta aplikacji:
+
+```bash
+gcloud secrets add-iam-policy-binding google-books-api-key --member="serviceAccount:bookly-runtime@bookly-pn.iam.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
+```
+
+Wymiana klucza: dodać nową wersję sekretu i wdrożyć ponownie, bo wartość jest odczytywana przy starcie instancji.
 
 ## Do zapamiętania
 
