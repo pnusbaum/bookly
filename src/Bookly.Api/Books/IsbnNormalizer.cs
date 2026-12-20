@@ -36,7 +36,20 @@ public static class IsbnNormalizer
 
         return sum % 11 == 0;
     }
+    // Odwrotność ToIsbn13; null dla 979…, bo te numery nie mają wersji 10-cyfrowej
+    public static string? ToIsbn10(string isbn13)
+    {
+        if (!isbn13.StartsWith("978"))
+            return null;
 
+        var first9 = isbn13[3..12];
+        var sum = 0;
+        for (var i = 0; i < 9; i++)
+            sum += (10 - i) * (first9[i] - '0');
+
+        var check = (11 - sum % 11) % 11;
+        return first9 + (check == 10 ? "X" : check.ToString());
+    }
     private static string ToIsbn13(string isbn10)
     {
         var first12 = "978" + isbn10[..9];

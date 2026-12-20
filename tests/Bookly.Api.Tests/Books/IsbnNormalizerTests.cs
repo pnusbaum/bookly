@@ -30,4 +30,13 @@ public class IsbnNormalizerTests
     {
         Assert.Null(IsbnNormalizer.Normalize(input));
     }
+     
+    [Theory]
+    [InlineData("9788370541538", "8370541534")]
+    [InlineData("9780804429573", "080442957X")]
+    [InlineData("9791032305690", null)]
+    public void ToIsbn10_ConvertsOnly978(string isbn13, string? expected)
+    {
+        Assert.Equal(expected, IsbnNormalizer.ToIsbn10(isbn13));
+    }
 }
