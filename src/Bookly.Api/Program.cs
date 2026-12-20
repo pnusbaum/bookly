@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<BooklyDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Bookly")));
-builder.Services.AddBookImport();
+builder.Services.AddBookImport(builder.Configuration);
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.ConfigureHttpJsonOptions(o =>
