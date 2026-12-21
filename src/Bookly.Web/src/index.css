@@ -98,10 +98,28 @@ button.danger {
 }
 .with-button {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
+/* Pole mieści cały ISBN; gdy kolumna jest za wąska, przyciski przechodzą do nowej linii */
 .with-button input {
-  flex: 1;
+  flex: 1 1 10rem;
   min-width: 0;
+}
+.scanner {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.scanner video {
+  width: 100%;
+  max-width: 480px;
+  max-height: 50vh;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #000;
 }

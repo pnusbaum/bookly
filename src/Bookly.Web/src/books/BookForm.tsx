@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { ApiError, booksApi } from './api'
 import {
   toBookInput,
@@ -9,7 +9,8 @@ import {
   type FieldErrors,
 } from './bookFormValues'
 import { statusLabels, type Book, type ReadingStatus } from './types'
-
+// Skaner (z biblioteką i modułem WebAssembly) pobiera się dopiero po kliknięciu aparatu
+const IsbnScanner = lazy(() => import('./IsbnScanner'))
 interface Props {
   book?: Book
   locations: string[]
@@ -24,13 +25,14 @@ export function BookForm({ book, locations, onSaved, onCancel }: Props) {
   const [saving, setSaving] = useState(false)
   const [lookingUp, setLookingUp] = useState(false)
   const [lookupInfo, setLookupInfo] = useState<string | null>(null)
+  const [scanning, setScanning] = useState(false)
 
   function setField<K extends keyof BookFormValues>(field: K, value: BookFormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }))
   }
 
-  async function lookup() {
-    if (values.isbn13.trim() === '') {
+  async function lookup(isbn = values.isbn13) {
+    if (isbn.trim() === '') {
       setErrors((current) => ({ ...current, isbn13: 'Wpisz ISBN.' }))
       return
     }
@@ -39,7 +41,7 @@ export function BookForm({ book, locations, onSaved, onCancel }: Props) {
     setLookupInfo(null)
     setErrors((current) => ({ ...current, isbn13: undefined }))
     try {
-      const found = await booksApi.lookup(values.isbn13)
+      const found = await booksApi.lookup(isbn)
       setValues((current) => applyMetadata(current, found))
       setLookupInfo('Uzupełniono dane z katalogu. Sprawdź je przed zapisem.')
     } catch (err) {
@@ -48,7 +50,11 @@ export function BookForm({ book, locations, onSaved, onCancel }: Props) {
       setLookingUp(false)
     }
   }
-
+  function handleScanned(isbn: string) {
+    setScanning(false)
+    setField('isbn13', isbn)
+    void lookup(isbn)
+  }
   async function save() {
     setSaving(true)
     setErrors({})
@@ -104,8 +110,21 @@ export function BookForm({ book, locations, onSaved, onCancel }: Props) {
             <button type="button" onClick={() => void lookup()} disabled={lookingUp || saving}>
               {lookingUp ? 'Szukam…' : 'Pobierz dane'}
             </button>
+            <button
+              type="button"
+              onClick={() => setScanning(true)}
+              disabled={scanning || lookingUp || saving}
+              title="Skanuj kod kreskowy aparatem"
+            >
+              📷 Skanuj
+            </button>
           </div>
         </Field>
+        {scanning && (
+          <Suspense fallback={<p className="muted scanner">Uruchamianie aparatu…</p>}>
+            <IsbnScanner onDetected={handleScanned} onClose={() => setScanning(false)} />
+          </Suspense>
+        )}
         <Field label="Tytuł *" error={errors.title}>
           <input value={values.title} onChange={(e) => setField('title', e.target.value)} required maxLength={500} autoFocus={!!book} />
         </Field>
