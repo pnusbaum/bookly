@@ -17,7 +17,7 @@ interface Props {
 export default function IsbnScanner({ onDetected, onClose }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [error, setError] = useState<string | null>(null)
-
+  const [otherCode, setOtherCode] = useState<string | null>(null)
   // Zawsze najnowsza wersja funkcji od rodzica, bez restartu kamery przy każdym renderze
   const detected = useEffectEvent((isbn: string) => {
     navigator.vibrate?.(100)
@@ -53,13 +53,14 @@ export default function IsbnScanner({ onDetected, onClose }: Props) {
       const video = videoRef.current
       if (stopped || !video) return
       try {
-        const codes = await detector.detect(video)
-        // Kod EAN-13 z prefiksem 978/979 to ISBN; inne kody (np. cena) pomijamy
-        const isbn = codes.map((code) => code.rawValue).find((value) => /^97[89]\d{10}$/.test(value))
+        const values = (await detector.detect(video)).map((code) => code.rawValue)
+        // Kod EAN-13 z prefiksem 978/979 to ISBN; inne kody (np. produktów) tylko pokazujemy
+        const isbn = values.find((value) => /^97[89]\d{10}$/.test(value))
         if (isbn) {
           detected(isbn)
           return
         }
+        if (values.length > 0) setOtherCode(values[0])
       } catch {
         // Pierwsze klatki bywają puste, po prostu próbujemy dalej
       }
@@ -83,7 +84,11 @@ export default function IsbnScanner({ onDetected, onClose }: Props) {
       ) : (
         <>
           <video ref={videoRef} muted playsInline />
-          <p className="muted">Skieruj aparat na kod kreskowy z tyłu książki.</p>
+          <p className="muted">
+            {otherCode
+              ? `Widzę kod ${otherCode}, ale to nie jest ISBN książki.`
+              : 'Skieruj aparat na kod kreskowy z tyłu książki.'}
+          </p>
         </>
       )}
       <button type="button" onClick={onClose}>Zamknij aparat</button>
