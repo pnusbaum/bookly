@@ -118,8 +118,11 @@ button.danger {
 .scanner video {
   width: 100%;
   max-width: 480px;
-  max-height: 50vh;
+  max-height: 30vh;
   object-fit: cover;
   border-radius: 8px;
   background: #000;
+}
+.scanner-status {
+  margin: 0;
 }

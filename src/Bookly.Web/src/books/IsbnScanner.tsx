@@ -83,12 +83,12 @@ export default function IsbnScanner({ onDetected, onClose }: Props) {
         <p className="error">{error}</p>
       ) : (
         <>
-          <video ref={videoRef} muted playsInline />
-          <p className="muted">
+          <p className="scanner-status" role="status">
             {otherCode
               ? `Widzę kod ${otherCode}, ale to nie jest ISBN książki.`
               : 'Skieruj aparat na kod kreskowy z tyłu książki.'}
           </p>
+          <video ref={videoRef} muted playsInline />
         </>
       )}
       <button type="button" onClick={onClose}>Zamknij aparat</button>
