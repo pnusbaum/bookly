@@ -123,6 +123,13 @@ button.danger {
   border-radius: 8px;
   background: #000;
 }
+
 .scanner-status {
   margin: 0;
+}
+
+.scanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
