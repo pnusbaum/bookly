@@ -22,10 +22,13 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=api-build /app ./
 COPY --from=web-build /src/dist ./wwwroot
+COPY --from=litestream/litestream:0.5.21 /usr/local/bin/litestream /usr/local/bin/litestream
+COPY litestream.yml /etc/litestream.yml
 # Cloud Run domyślnie wysyła ruch na port 8080
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 RUN mkdir -p /data && chown $APP_UID /data
 ENV ConnectionStrings__Bookly="Data Source=/data/bookly.db"
 USER $APP_UID
-ENTRYPOINT ["dotnet", "Bookly.Api.dll"]
+# Litestream odtwarza bazę z bucketa, uruchamia aplikację i na bieżąco kopiuje zmiany
+ENTRYPOINT ["litestream", "replicate", "-restore-if-db-not-exists", "-exec", "dotnet Bookly.Api.dll"]
