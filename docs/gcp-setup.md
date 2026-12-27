@@ -108,7 +108,7 @@ gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.goog
 
 
 ### 7.2. Utworzenie kont do uruchamiania i deploymentu
-runtime - uruchamia aplikację, 
+runtime - uruchamia aplikację,
 deployer - wdraża
 ```bash
 gcloud iam service-accounts create bookly-runtime --display-name="Bookly runtime (Cloud Run)"
@@ -215,6 +215,16 @@ gcloud secrets add-iam-policy-binding google-books-api-key --member="serviceAcco
 ```
 
 Wymiana klucza: dodać nową wersję sekretu i wdrożyć ponownie, bo wartość jest odczytywana przy starcie instancji.
+
+## 10. Logowanie: Identity-Aware Proxy (IAP)
+
+- IAP włączone w konsoli: Cloud Run → `bookly` → *Security* → *Require authentication* → IAP.
+- Projekt bez organizacji wymaga własnego klienta OAuth: *Google Auth Platform* (External, Testing, konto w *Test users*), potem IAP → *Settings* → *Custom OAuth* → *Auto generate credentials*.
+- Rolę `roles/run.invoker` ma tylko konto serwisowe IAP, bez `allUsers`.
+
+Dostęp dla użytkownika (konto musi być też w *Test users*):
+
+    gcloud iap web add-iam-policy-binding --member=user:ADRES --role=roles/iap.httpsResourceAccessor --region=europe-west1 --resource-type=cloud-run --service=bookly
 
 ## Do zapamiętania
 

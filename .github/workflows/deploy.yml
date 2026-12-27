@@ -77,10 +77,13 @@ jobs:
           --max-instances=1
           --memory=512Mi
           --cpu=1
+          --startup-probe=httpGet.path=/api/health,httpGet.port=8080,periodSeconds=1,timeoutSeconds=1,failureThreshold=60
           --set-secrets=GoogleBooks__ApiKey=google-books-api-key:latest
           --quiet
 
-      - name: Smoke test
+      - name: Check that IAP blocks anonymous access
         run: |
           URL=$(gcloud run services describe ${{ env.SERVICE }} --region=${{ env.REGION }} --format='value(status.url)')
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 "$URL/api/health"
+          CODE=$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'X-Requested-With: XMLHttpRequest' "$URL/api/books")
+          echo "GET /api/books without login: $CODE"
+          test "$CODE" = "401"

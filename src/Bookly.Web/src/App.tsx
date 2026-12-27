@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { booksApi } from './books/api'
+import { booksApi, SESSION_EXPIRED } from './books/api'
 import { BookForm } from './books/BookForm'
 import { BookList } from './books/BookList'
 import type { Book } from './books/types'
@@ -9,6 +9,13 @@ function App() {
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState<Book | 'new' | null>(null)
   const [query, setQuery] = useState('')
+  const [sessionExpired, setSessionExpired] = useState(false)
+
+  useEffect(() => {
+    const onExpired = () => setSessionExpired(true)
+    window.addEventListener(SESSION_EXPIRED, onExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED, onExpired)
+  }, [])
 
   async function reload() {
     try {
@@ -65,6 +72,20 @@ function App() {
 
   return (
     <main>
+      {sessionExpired && (
+        <p className="session-expired" role="alert">
+          Sesja wygasła.{' '}
+          <a
+            href="/?gcp-iap-mode=DO_SESSION_REFRESH"
+            target="_blank"
+            rel="noopener"
+            onClick={() => setSessionExpired(false)}
+          >
+            Zaloguj się w nowej karcie
+          </a>
+          , a potem wróć tutaj i spróbuj ponownie.
+        </p>
+      )}
       <header className="app-header">
         <h1>Bookly</h1>
         <button type="button" onClick={() => setEditing('new')} disabled={editing !== null}>

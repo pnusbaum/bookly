@@ -133,3 +133,18 @@ button.danger {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.session-expired {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: #fff3cd;
+  color: #333;
+}
+
+.session-expired a {
+  color: #0645ad;
+}
