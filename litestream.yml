@@ -1,0 +1,10 @@
+# Kopia bazy SQLite w Cloud Storage. Adres bucketa podaje zmienna LITESTREAM_REPLICA_URL.
+# Pełna kopia raz na dobę; stan bazy można cofnąć do 30 dni wstecz.
+snapshot:
+  interval: 24h
+  retention: 720h
+
+dbs:
+  - path: /data/bookly.db
+    replica:
+      url: ${LITESTREAM_REPLICA_URL}
