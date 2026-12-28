@@ -226,6 +226,20 @@ Dostęp dla użytkownika (konto musi być też w *Test users*):
 
     gcloud iap web add-iam-policy-binding --member=user:ADRES --role=roles/iap.httpsResourceAccessor --region=europe-west1 --resource-type=cloud-run --service=bookly
 
+## 11. Trwała baza: Litestream i Cloud Storage
+
+- Bucket `bookly-pn-db` (prywatny, `europe-west1`), rola `roles/storage.objectUser` tylko dla `bookly-runtime`.
+- Litestream odtwarza bazę przy starcie i wysyła zmiany co sekundę. Historia: 30 dni.
+- Podczas deployu nie zapisywać danych: zapis w starej instancji może przepaść.
+
+Odtworzenie kopii na własnym komputerze (PowerShell, pusty folder):
+
+    mkdir bookly
+    gcloud storage cp --recursive gs://bookly-pn-db/bookly/ltx bookly/
+    docker run --rm -v "${PWD}:/bk" litestream/litestream:0.5.21 restore -integrity-check full -o /bk/restored.db file:///bk/bookly
+
+Stan z wybranej chwili: dodać `-timestamp 2027-01-15T12:00:00Z` (czas UTC).
+
 ## Do zapamiętania
 
 - [x] Usługa działa na domyślnym koncie usługowym Compute Engine (rola Editor na projekcie). Przed podłączeniem bucketa (Litestream): dedykowane konto usługowe z minimalnymi uprawnieniami.
