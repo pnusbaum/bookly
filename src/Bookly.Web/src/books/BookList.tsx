@@ -1,4 +1,5 @@
 import { statusLabels, type Book } from './types'
+import { BookCover } from './BookCover'
 
 interface Props {
   books: Book[]
@@ -12,40 +13,34 @@ export function BookList({ books, onEdit, onDelete }: Props) {
   }
 
   return (
-    <table className="book-list">
-      <thead>
-        <tr>
-          <th>Tytuł</th>
-          <th>Autorzy</th>
-          <th>Status</th>
-          <th>Lokalizacja</th>
-          <th>Wypożyczona</th>
-          <th>Ocena</th>
-          <th />
-        </tr>
-      </thead>
-      <tbody>
-        {books.map((book) => (
-          <tr key={book.id}>
-            <td>
-              <strong>{book.title}</strong>
-              {book.subtitle && <div className="muted">{book.subtitle}</div>}
-            </td>
-            <td>{book.authors}</td>
-            <td>{statusLabels[book.status]}</td>
-            <td>{book.location}</td>
-            <td>
-              {book.borrower}
-              {book.borrowedAt && <div className="muted">{book.borrowedAt.slice(0, 10)}</div>}
-            </td>
-            <td>{book.rating ? '★'.repeat(book.rating) : ''}</td>
-            <td className="actions">
+        <ul className="book-list">
+      {books.map((book) => (
+        <li key={book.id} className="book-card">
+          <BookCover url={book.coverUrl} title={book.title} />
+          <div className="book-info">
+            <strong>{book.title}</strong>
+            {book.subtitle && <div className="muted">{book.subtitle}</div>}
+            <div>{book.authors}</div>
+            <div className="book-tags">
+              <span className={`tag status-${book.status}`}>{statusLabels[book.status]}</span>
+              {book.rating && (
+                <span role="img" aria-label={`Ocena: ${book.rating} z 5`}>{'★'.repeat(book.rating)}</span>
+              )}
+              {book.location && <span className="muted">📍 {book.location}</span>}
+            </div>
+            {book.borrower && (
+              <div className="borrowed">
+                Wypożyczona: {book.borrower}
+                {book.borrowedAt && ` (${book.borrowedAt.slice(0, 10)})`}
+              </div>
+            )}
+            <div className="actions">
               <button type="button" onClick={() => onEdit(book)}>Edytuj</button>
               <button type="button" className="danger" onClick={() => onDelete(book)}>Usuń</button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }
